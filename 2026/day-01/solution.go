@@ -97,7 +97,73 @@ func Part1(input string) int {
 }
 
 // Part2 solves the second part of Advent of Code 2026 day 01.
-func Part2(input string) {
+func Part2(input string) int {
 	fmt.Println("Solution for part 2:")
-	fmt.Println("🚧 unimplemented")
+	fmt.Println("🚧 WIP")
+
+	counts := make(map[int]int)
+	grouped := make(map[int][]int)
+
+	scanner := bufio.NewScanner(strings.NewReader(input))
+
+	for scanner.Scan() {
+		num, err := strconv.Atoi(scanner.Text())
+		if err != nil {
+			panic(err)
+		}
+
+		oldCount := counts[num]
+
+		// Remove from previous frequency group
+		if oldCount > 0 {
+			grouped[oldCount] = slices.DeleteFunc(
+				grouped[oldCount],
+				func(n int) bool { return n == num },
+			)
+		}
+
+		// Increment count
+		counts[num]++
+
+		// Add to new frequency group
+		grouped[counts[num]] = append(grouped[counts[num]], num)
+	}
+
+	if err := scanner.Err(); err != nil {
+		panic(err)
+	}
+
+	// Find the three leas common IDs
+	frequencies := make([]int, 0, len(grouped))
+	bottomThree := []int{}
+
+	for frequency := range grouped {
+		frequencies = append(frequencies, frequency)
+	}
+
+	sort.Sort(sort.IntSlice(frequencies))
+
+
+	for _, frequency := range frequencies {
+		for _, num := range grouped[frequency] {
+			if len(bottomThree) == 3 {
+				break
+			}
+			bottomThree = append(bottomThree, num)
+		}
+
+		if len(bottomThree) == 3 {
+			break
+		}
+	}
+
+	fmt.Println(bottomThree)
+	
+	result := 1
+	for _, num := range bottomThree {
+		result *= num
+	}
+
+	fmt.Println("⭐️ " + strconv.Itoa(result))
+	return result
 }
