@@ -1,5 +1,9 @@
 # 2026 Challenges
 
+**Table of contents:**
+
+- [Day 1](/2026/day-01)
+
 ## Instructions
 
 ### Create day directory from a template
