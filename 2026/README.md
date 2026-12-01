@@ -1,0 +1,45 @@
+# 2026 Challenges
+
+## Instructions
+
+### Create day directory from a template
+
+```bash
+make new-day DAY=1
+```
+
+### Run tests
+
+To run all the tests:
+
+```bash
+make test
+```
+
+To run a specific day's tests:
+
+```bash
+make test-day DAY=1
+```
+
+### Run day solution
+
+```bash
+make run-day DAY=1
+```
+
+## Structure
+
+Each day is in its own directory, like so:
+
+```
+2026/
+├── day-01/
+│   ├── solution.go
+│   ├── solution_test.go
+│   └── input.txt
+└── day-02/
+    ├── solution.go
+    ├── solution_test.go
+    └── input.txt
+```
