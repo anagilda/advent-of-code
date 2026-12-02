@@ -3,6 +3,7 @@
 **Table of contents:**
 
 - [Day 1](/2026/day-01)
+- [Day 2](/2026/day-02)
 
 ## Instructions
 
