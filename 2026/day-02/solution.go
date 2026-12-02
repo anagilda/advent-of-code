@@ -63,52 +63,30 @@ func Part2(robotInstructions string) int {
 	}
 
 	var builder strings.Builder
-	builder.WriteRune('r')
-	counts[rune('r')]--
 
+	distance := 0
 	current_position := 0
 
-	// Find new order
 	for i := 1; i <= len(robotInstructions); i++ {
 		max_distance := len(path)
 
 		for builder.Len() < i && max_distance > 0 {
 			target_position := (current_position + max_distance) % len(path)
-			if counts[rune(path[target_position])] > 0{
+			if counts[rune(path[target_position])] > 0 {
 				builder.WriteRune(rune(path[target_position]))
 				counts[rune(path[target_position])]--
 
 				current_position = target_position
+				distance += max_distance
 			} else {
 				max_distance--
 			}
 		}
 	}
-	newInstructions := builder.String()
+
+	// newInstructions := builder.String()
 	// fmt.Println("New Instructions: ", newInstructions)
 
-	distance := 0
-	current_position = 0
-
-	// Count distance traveled for each instruction
-	for _, instruction := range newInstructions {
-
-		target_position := strings.Index(path, string(instruction))
-		if target_position == -1 {
-			// fmt.Println("Invalid instruction: ", string(instruction))
-			continue
-		}
-
-		if (target_position > current_position) {
-			distance += target_position - current_position
-		} else {
-			distance += len(path) - current_position + target_position
-		}
-
-		// fmt.Printf("Instruction: %s, Current Position: %d, Target Position: %d, Distance Travelled: %d\n", string(instruction), current_position, target_position, distance)
-		current_position = target_position
-	}
-	
 	fmt.Println("⭐️", distance)
 	return distance
 }
