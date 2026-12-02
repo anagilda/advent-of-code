@@ -11,3 +11,4 @@ These should work for any inputs provided by the [Advent of Code](https://advent
 - [2022](/2022)
 - [2024](/2024)
 - [2025](/2025)
+- [2026](/2026)
