@@ -4,7 +4,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"sort"
 	"strings"
 )
 
@@ -61,7 +60,7 @@ func Part2(input string) int {
 	// list of lists of strings, each representing a row in the forest
 	forestGrid := parseInput(input)
 
-	squares := make(map[string]bool)
+	squareCounter := 0
 	lenRow := len(forestGrid)
 	lenColumn := len(forestGrid[0])
 
@@ -72,27 +71,23 @@ func Part2(input string) int {
 				continue
 			}
 			
-			for rowOffset := -(lenRow - 1); rowOffset <= lenRow-1; rowOffset++ {
-				for columnOffset := -(lenColumn - 1); columnOffset <= lenColumn-1; columnOffset++ {
-					if rowOffset == 0 && columnOffset == 0 {
-						continue
-					}
+			for rowOffset := 1; rowOffset < lenRow; rowOffset++ {
+				for columnOffset := 0; columnOffset < lenColumn; columnOffset++ {
 
+					// Check whether all corners are inside the grid and are trees
 					if isSquareCornerSetWithRotation(
 						forestGrid, row, column, rowOffset, columnOffset,
 					) {
-						corners := getSquareCorners(row, column, rowOffset, columnOffset)
-						key := squareKey(corners)
-						squares[key] = true
+						squareCounter++
 					}
-
+					
 				}
 			}
 		}
 	}
 
-	fmt.Println("⭐️", len(squares))
-	return len(squares)
+	fmt.Println("⭐️", squareCounter)
+	return squareCounter
 
 }
 
@@ -142,17 +137,6 @@ func getSquareCorners(
         bottomLeft,
         bottomRight,
     }
-}
-
-func squareKey(corners [][2]int) string {
-    sort.Slice(corners, func(i, j int) bool {
-        if corners[i][0] == corners[j][0] {
-            return corners[i][1] < corners[j][1]
-        }
-        return corners[i][0] < corners[j][0]
-    })
-
-    return fmt.Sprint(corners)
 }
 
 func isSquareCornerSetWithRotation(
