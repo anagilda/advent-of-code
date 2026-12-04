@@ -57,9 +57,14 @@ func Part1(input string) int {
 }
 
 // Part2 solves the second part of Advent of Code 2026 day 04.
-func Part2(input string) {
+func Part2(input string) int {
 	fmt.Println("Solution for part 2:")
-	fmt.Println("🚧 unimplemented")
+
+	barcode := removeNewLines(input)
+	instructions := findShortestSequenceOfInstructions(barcode)
+	
+	fmt.Println("⭐️", len(instructions))
+	return len(instructions)
 }
 
 func parseInput(input string) []string {
@@ -138,4 +143,8 @@ func matchesInstructions(sequence, instructions string) bool {
 	}
 
 	return true
+}
+
+func removeNewLines(input string) string {
+	return strings.ReplaceAll(input, "\n", "")
 }
