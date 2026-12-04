@@ -4,6 +4,8 @@
 
 - [Day 1](/2026/day-01)
 - [Day 2](/2026/day-02)
+- [Day 3](/2026/day-03)
+- [Day 4](/2026/day-04)
 
 ## Instructions
 
