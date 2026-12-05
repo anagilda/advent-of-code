@@ -30,13 +30,7 @@ func Part1(input string) int {
 
 	allPossibleResults := getAllPossibleResults(buttons, 3, 0)
 
-	// fmt.Println(allPossibleResults)
-
-	sum := 0
-	for result := range allPossibleResults {
-		sum += result
-	}
-
+	sum := sumPossibleResults(allPossibleResults)
 	fmt.Println("⭐️", sum)
 	return sum
 }
@@ -48,11 +42,7 @@ func Part2(input string) int {
 
 	allPossibleResults := getAllPossibleResults(buttons, 0, 4)
 
-	sum := 0
-	for result := range allPossibleResults {
-		sum += result
-	}
-
+	sum := sumPossibleResults(allPossibleResults)
 	fmt.Println("⭐️", sum)
 	return sum
 	
@@ -67,49 +57,6 @@ func getButtons(input string) []string {
 
 	return buttons
 
-}
-
-func getButtonCombinationsResults(buttons []string, maxSize int, maxDisplay int) map[string]int {
-	results := make(map[string]int)
-	visitedDisplays := map[int]bool{}
-	var generate func([]string, int)
-
-	generate = func(current []string, currentDisplay int) {
-		key := strings.Join(current, ",")
-
-		lastButton := []string{}
-		if len(current) > 0 {
-			lastButton = current[len(current)-1:]
-		}
-		result := calculateFancyMicrowaveDisplay(lastButton, currentDisplay)
-		// fmt.Println("🟠", key, result)
-
-		if maxDisplay > 0 {
-			if len(strconv.Itoa(result)) > maxDisplay {
-				return
-			}
-			
-			if visitedDisplays[result] {
-				return
-			} else {
-				visitedDisplays[result] = true
-			}
-		}
-
-		results[key] = result
-
-		if maxSize > 0 && len(current) == maxSize {
-			return
-		}
-
-		for _, button := range buttons {
-			generate(append(current, button), result)
-		}
-	}
-
-	generate(nil, 0)
-
-	return results
 }
 
 func calculateFancyMicrowaveDisplay(combination []string, current int) int {
@@ -146,14 +93,50 @@ func calculateFancyMicrowaveDisplay(combination []string, current int) int {
 }
 
 func getAllPossibleResults(buttons []string, presses int, maxDisplay int) map[int]bool {
+	visitedDisplays := map[int]bool{}
 
-	buttonCombinationsResults := getButtonCombinationsResults(buttons, presses, maxDisplay)
-	// fmt.Println(buttonCombinationsResults)
+	var generate func([]string, int)
 
-	possibleResults := map[int]bool{}
-	for _, combination := range buttonCombinationsResults {
-		possibleResults[combination] = true
+	generate = func(current []string, currentDisplay int) {
+		lastButton := []string{}
+		if len(current) > 0 {
+			lastButton = current[len(current)-1:]
+		}
+
+		result := calculateFancyMicrowaveDisplay(lastButton, currentDisplay)
+
+		if maxDisplay > 0 {
+			if len(strconv.Itoa(result)) > maxDisplay {
+				return
+			}
+
+			if visitedDisplays[result] {
+				return
+			}
+		}
+
+		visitedDisplays[result] = true
+
+		if presses > 0 && len(current) == presses {
+			return
+		}
+
+		for _, button := range buttons {
+			generate(append(current, button), result)
+		}
 	}
 
-	return possibleResults
+	generate(nil, 0)
+
+	return visitedDisplays
+}
+
+func sumPossibleResults(results map[int]bool) int {
+	sum := 0
+
+	for result := range results {
+		sum += result
+	}
+
+	return sum
 }
