@@ -20,7 +20,7 @@ func TestCalculateFancyMicrowaveDisplay(t *testing.T) {
 		},
 		{
 			name:     "replacement",
-			buttons:  []string{"9", "8", "3", "6", "3->7"},
+			buttons:  []string{"9", "8", "3", "6", "3->7", "3->7"},
 			expected: 9876,
 		},
 		{
@@ -39,7 +39,7 @@ func TestCalculateFancyMicrowaveDisplay(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := calculateFancyMicrowaveDisplay(tt.buttons)
+			got := calculateFancyMicrowaveDisplay(tt.buttons, 0)
 
 			if got != tt.expected {
 				t.Errorf("calculateFancyMicrowaveDisplay() = %d, want %d", got, tt.expected)
@@ -78,7 +78,7 @@ func TestGetAllPossibleResults(t *testing.T) {
 		999: true,
 	}
 
-	got := getAllPossibleResults(input, 3)
+	got := getAllPossibleResults(input, 3, 0)
 
 	for result := range got {
 		if !expected[result] {
@@ -104,7 +104,13 @@ func TestPart1(t *testing.T) {
 	}
 }
 
-// 35332647
 func TestPart2(t *testing.T) {
-	t.Skip("Add example input and expected result")
+	input := `[9] [*9] [/2] [1->9] [oct] [bksp]`
+	expected := 35332647
+
+	got := Part2(input)
+
+	if got != expected {
+		t.Errorf("Part2() = %d, want %d", got, expected)
+	}
 }
