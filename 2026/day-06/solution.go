@@ -38,116 +38,27 @@ func main() {
 	fmt.Println()
 
 	pointConnections, lightMap := getAllConnections("input.txt")
+	grid := createGrid(pointConnections, lightMap)
 
-	Part1(pointConnections, lightMap)
-	// Part2(string(input))
+	Part1(grid)
+
+	knownLights := map[string]Coordinate{
+		"1": Coordinate{X:47, Y:30},
+		"2": Coordinate{X:29, Y:59},
+		"3": Coordinate{X:56, Y:35},
+	}
+	Part2(grid, "2026", knownLights)
 }
 
 // Part1 solves the first part of Advent of Code 2026 day 06.
-func Part1(pointConnections Graph, lightMap LightMap) string {
+func Part1(grid Grid) string {
 	fmt.Println("Solution for part 1:")
-	// fmt.Println(pointConnections)
-	// fmt.Println("corners>", lightMap.Corners)
 
-	numberOfPoints := len(pointConnections)
+	numberOfPoints := len(grid)
 	squareSize := int(math.Sqrt(float64(numberOfPoints)))
 	// fmt.Println("⬜️ size", squareSize)
 	middleCoordinate := ((squareSize + 1) / 2) - 1
 	// fmt.Println("⬜️ middle", middleCoordinate)
-
-	// build grid
-	grid := make(Grid)
-
-	cornerA, _ := lowestKey(lightMap.Corners)
-
-	lightsInMap := make(Set)
-	lightsSeen := make(Set)
-	coordinateX := 0
-	coordinateY := 0
-	grid[Coordinate{X: coordinateX, Y: coordinateY}] = cornerA
-	lightsInMap.Add(cornerA)
-	lightsSeen.Add(cornerA)
-
-	// fmt.Println("🚧 1", grid, lightsSeen)
-	coordinateY++
-
-	previousPoint := cornerA
-	previousRowHeader := cornerA
-
-	previousRowPoints := make(Set)
-	previousRowPoints.Add(cornerA)
-	
-	for {
-		var connection string
-		var found bool
-
-		if coordinateY == squareSize {
-			// find first point in next row
-			for previousRowPoint := range previousRowPoints {
-				for previousRowConnection := range pointConnections[previousRowPoint] {
-					lightsSeen.Add(previousRowConnection)
-				}
-			}
-
-			connection, found = lightMap.getNextRowFirstPoint(
-				previousRowHeader,
-				pointConnections,
-				lightsInMap,
-				lightsSeen,
-			)
-
-			if !found {
-				fmt.Println("💣")
-				break
-			}
-
-			previousRowHeader = connection
-			coordinateX++
-			coordinateY = 0
-			previousRowPoints = make(Set)
-
-		} else if coordinateX == 0 {
-			connection, found = lightMap.getNextPointinFirstRow(
-				previousPoint,
-				pointConnections,
-				lightsInMap,
-			)
-
-			if !found {
-				fmt.Println("💣")
-				break
-			}
-		} else {
-			connection, found = lightMap.getNextPoint(
-				previousPoint,
-				pointConnections,
-				lightsInMap,
-				lightsSeen,
-			)
-			if !found {
-				fmt.Println("💣")
-				break
-			}
-
-		}
-
-		lightsInMap.Add(connection)
-		lightsSeen.Add(connection)
-		
-		grid[Coordinate{X: coordinateX, Y: coordinateY}] = connection
-		// fmt.Println(Coordinate{X: coordinateX, Y: coordinateY}, "=", connection)
-
-		
-		if coordinateX == squareSize - 1 && coordinateY == squareSize - 1 {
-			break
-		}
-
-		previousRowPoints.Add(connection)
-		
-		previousPoint = connection
-		coordinateY++
-		
-	}
 
 	// fmt.Println("🟪 grid:", grid)
 
@@ -159,9 +70,36 @@ func Part1(pointConnections Graph, lightMap LightMap) string {
 }
 
 // Part2 solves the second part of Advent of Code 2026 day 06.
-func Part2(input string) {
+func Part2(grid Grid, pointId string, knownLights map[string]Coordinate) Coordinate {
 	fmt.Println("Solution for part 2:")
-	fmt.Println("🚧 unimplemented")
+
+	originalPoints := []Coordinate{}
+	transformedPoints := []Coordinate{}
+
+	var originalPointCoordinate Coordinate
+
+	for coordinate, point := range grid {
+		if point == pointId {
+			originalPointCoordinate = coordinate
+		}
+
+		if transformedCoordinate, ok := knownLights[point]; ok {
+			originalPoints = append(originalPoints, coordinate)
+			transformedPoints = append(transformedPoints, transformedCoordinate)
+		}
+	}
+
+
+	transform, ok := detectTransformation(originalPoints, transformedPoints)
+
+	if !ok {
+		panic("No valid transformation found")
+	}
+
+	newPoint := transform(originalPointCoordinate)
+	
+	fmt.Printf("⭐️ %d,%d\n", newPoint.X, newPoint.Y)
+	return newPoint
 }
 
 func getAllConnections(fileName string) (Graph, LightMap) {
@@ -339,4 +277,170 @@ func sortedKeys(set Set) []string {
     })
 
     return keys
+}
+
+func createGrid(pointConnections Graph, lightMap LightMap) Grid {
+	// fmt.Println(pointConnections)
+	// fmt.Println("corners>", lightMap.Corners)
+
+	numberOfPoints := len(pointConnections)
+	squareSize := int(math.Sqrt(float64(numberOfPoints)))
+	// fmt.Println("⬜️ size", squareSize)
+
+	// build grid
+	grid := make(Grid)
+
+	cornerA, _ := lowestKey(lightMap.Corners)
+
+	lightsInMap := make(Set)
+	lightsSeen := make(Set)
+	coordinateX := 0
+	coordinateY := 0
+	grid[Coordinate{X: coordinateX, Y: coordinateY}] = cornerA
+	lightsInMap.Add(cornerA)
+	lightsSeen.Add(cornerA)
+
+	// fmt.Println("🚧 1", grid, lightsSeen)
+	coordinateY++
+
+	previousPoint := cornerA
+	previousRowHeader := cornerA
+
+	previousRowPoints := make(Set)
+	previousRowPoints.Add(cornerA)
+	
+	for {
+		var connection string
+		var found bool
+
+		if coordinateY == squareSize {
+			// find first point in next row
+			for previousRowPoint := range previousRowPoints {
+				for previousRowConnection := range pointConnections[previousRowPoint] {
+					lightsSeen.Add(previousRowConnection)
+				}
+			}
+
+			connection, found = lightMap.getNextRowFirstPoint(
+				previousRowHeader,
+				pointConnections,
+				lightsInMap,
+				lightsSeen,
+			)
+
+			if !found {
+				fmt.Println("💣")
+				break
+			}
+
+			previousRowHeader = connection
+			coordinateX++
+			coordinateY = 0
+			previousRowPoints = make(Set)
+
+		} else if coordinateX == 0 {
+			connection, found = lightMap.getNextPointinFirstRow(
+				previousPoint,
+				pointConnections,
+				lightsInMap,
+			)
+
+			if !found {
+				fmt.Println("💣")
+				break
+			}
+		} else {
+			connection, found = lightMap.getNextPoint(
+				previousPoint,
+				pointConnections,
+				lightsInMap,
+				lightsSeen,
+			)
+			if !found {
+				fmt.Println("💣")
+				break
+			}
+
+		}
+
+		lightsInMap.Add(connection)
+		lightsSeen.Add(connection)
+		
+		grid[Coordinate{X: coordinateX, Y: coordinateY}] = connection
+		// if connection == "1" || connection == "2" || connection == "3" || connection == "2026" {
+		// 	fmt.Println("--", Coordinate{X: coordinateX, Y: coordinateY}, "==", connection)
+		// }
+		// fmt.Println(Coordinate{X: coordinateX, Y: coordinateY}, "=", connection)
+
+		
+		if coordinateX == squareSize - 1 && coordinateY == squareSize - 1 {
+			break
+		}
+
+		previousRowPoints.Add(connection)
+		
+		previousPoint = connection
+		coordinateY++
+		
+	}
+
+	return grid
+}
+
+func detectTransformation(original, transformed []Coordinate) (func(Coordinate) Coordinate, bool) {
+	if len(original) != len(transformed) || len(original) < 2 {
+		return nil, false
+	}
+
+	// 4 rotations, with and without reflection.
+	for reflection := 0; reflection < 2; reflection++ {
+		for rotation := 0; rotation < 4; rotation++ {
+
+			transform := func(point Coordinate) Coordinate {
+				x, y := point.X, point.Y
+
+				if reflection == 1 {
+					x = -x
+				}
+
+				for range rotation {
+					x, y = -y, x
+				}
+
+				return Coordinate{X: x, Y: y}
+			}
+
+			// Calculate translation using the first point.
+			rotated := transform(original[0])
+
+			dx := transformed[0].X - rotated.X
+			dy := transformed[0].Y - rotated.Y
+
+			// Verify against all points.
+			valid := true
+
+			for i, point := range original {
+				result := transform(point)
+
+				result.X += dx
+				result.Y += dy
+
+				if result != transformed[i] {
+					valid = false
+					break
+				}
+			}
+
+			if valid {
+				return func(point Coordinate) Coordinate {
+					result := transform(point)
+					result.X += dx
+					result.Y += dy
+					return result
+				}, true
+			}
+		}
+	}
+
+	return nil, false
 }
