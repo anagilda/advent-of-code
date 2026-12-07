@@ -8,6 +8,7 @@
 - [Day 4](/2026/day-04)
 - [Day 5](/2026/day-05)
 - [Day 6](/2026/day-06)
+- [Day 7](/2026/day-07)
 
 ## Instructions
 
