@@ -17,7 +17,8 @@ D is between E and B`
 		Y: 13797,
 	}
 
-	got := Part1(input)
+	locations := parseLocations(input)
+	got := Part1(locations)
 
 	if got != expected {
 		t.Errorf("Part1() = %v, want %v", got, expected)
@@ -25,5 +26,5 @@ D is between E and B`
 }
 
 func TestPart2(t *testing.T) {
-	t.Skip("Add example input and expected result")
+	t.Skip("Nothing new to test!")
 }
